@@ -3,6 +3,8 @@
 const routes = new Map([
   ["phones", "morzine_retail_phones"],
   ["parts", "morzine_retail_parts"],
+  ["models", "morzine_retail_models"],
+  ["variants", "vitrine_parts_for_model"],
 ]);
 
 function textField(value, required = false) {
@@ -54,7 +56,16 @@ module.exports = async function catalogue(req, res) {
   }
   const params = new URL(req.url, "http://localhost").searchParams;
   const type = params.get("type");
-  if (params.size !== 1 || !routes.has(type)) return send(400, { error: "Catalogue inconnu." });
+  const args = {};
+  if (type === "variants") {
+    const brand = params.get("brand")?.trim();
+    const model = params.get("model")?.trim();
+    if (params.size !== 3 || !brand || brand.length > 50 || !model || model.length > 100)
+      return send(400, { error: "Marque ou modèle invalide." });
+    Object.assign(args, { p_slug: "morzinecapture", p_brand: brand, p_model: model });
+  } else if (params.size !== 1 || !routes.has(type)) {
+    return send(400, { error: "Catalogue inconnu." });
+  }
   try {
     const origin = new URL(process.env.SUPABASE_URL).origin;
     const key = process.env.SUPABASE_ANON_KEY;
@@ -62,14 +73,24 @@ module.exports = async function catalogue(req, res) {
     const response = await fetch(new URL("/rest/v1/rpc/" + routes.get(type), origin), {
       method: "POST",
       headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: "{}", redirect: "error", signal: AbortSignal.timeout(8000),
+      body: JSON.stringify(args), redirect: "error", signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error("Catalogue request failed");
     const data = await response.json();
-    const result = type === "phones"
-      ? { local: mapRows(data.local, row => phone(row, origin)), partner: mapRows(data.partner, row => phone(row, origin)) }
-      : { parts: mapRows(data.parts, part) };
-    res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=15");
+    let result;
+    switch (type) {
+      case "phones":
+        result = { local: mapRows(data.local, row => phone(row, origin)), partner: mapRows(data.partner, row => phone(row, origin)) };
+        break;
+      case "parts": result = { parts: mapRows(data.parts, part) }; break;
+      case "models": result = { models: mapRows(data, row => ({ brand: textField(row.brand, true), model: textField(row.model, true) })) }; break;
+      case "variants":
+        result = { variants: mapRows(data.tomorrow, row => ({
+          type: textField(row.part_type, true), label: textField(row.label), quality: textField(row.quality),
+        })) };
+        break;
+    }
+    res.setHeader("Vercel-CDN-Cache-Control", type === "models" ? "public, s-maxage=3600" : "public, s-maxage=15");
     return send(200, result);
   } catch {
     return send(503, { error: "Le catalogue est momentanément indisponible." });

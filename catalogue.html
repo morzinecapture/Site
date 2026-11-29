@@ -52,10 +52,27 @@
                 <label for="catalogue-brand">Marque
                     <select id="catalogue-brand"><option value="">Toutes les marques</option></select>
                 </label>
+                <label id="custom-brand-wrap" for="part-custom-brand" hidden>Nom de la marque
+                    <input id="part-custom-brand" maxlength="50">
+                </label>
+                <label data-part-filter for="model-search" hidden>Rechercher un modèle
+                    <input id="model-search" type="search" maxlength="100" placeholder="Ex. iPhone 15, Galaxy A53…">
+                </label>
+                <label data-part-filter for="part-model" hidden>Modèle
+                    <select id="part-model"></select>
+                </label>
+                <label data-part-filter for="part-type" hidden>Pièce
+                    <select id="part-type"></select>
+                </label>
+                <label id="part-variant-wrap" for="part-variant" hidden>Référence ou variante
+                    <select id="part-variant"></select>
+                </label>
                 <label for="catalogue-search">Rechercher
                     <input id="catalogue-search" type="search" maxlength="120" placeholder="Modèle, capacité, couleur…">
                 </label>
             </div>
+            <p id="part-source-note" role="status" hidden></p>
+            <button id="part-source-retry" type="button" class="collection-link" hidden>Réessayer</button>
             <p id="catalogue-status" role="status" aria-live="polite"></p>
             <button id="catalogue-retry" class="collection-link" type="button" hidden>Réessayer</button>
             <div id="catalogue-results" class="collection-grid"></div>

@@ -1,4 +1,5 @@
 import { photos } from './catalogue-photos.js';
+import { createPartFilters } from './catalogue-pieces.js';
 
 const english = document.documentElement.lang === 'en';
 const t = (fr, en) => english ? en : fr;
@@ -20,6 +21,11 @@ let category;
 let rows;
 let limit;
 let requestSequence = 0;
+const partFilters = createPartFilters({brand, brandName, catalogueBrand, t, onChange() {
+    limit = pageSize;
+    delete missingPart.dataset.edited;
+    render();
+}});
 
 function fold(value) {
     return String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -185,7 +191,7 @@ function partActions(device, part) {
 }
 
 function updateMissingActions() {
-    byId('missing-actions').replaceChildren(partActions('', missingPart.value.trim()));
+    byId('missing-actions').replaceChildren(partActions(partFilters.device(), missingPart.value.trim()));
 }
 
 function partCard(row) {
@@ -210,12 +216,14 @@ function render() {
     if (!rows) return;
     const words = fold(search.value.trim()).split(/\s+/).filter(Boolean);
     const wantedBrand = brand.value;
-    const filtered = rows.filter(row => {
-        if (wantedBrand && fold(catalogueBrand(row)) !== wantedBrand) return false;
+    const phones = category === 'phones';
+    const localRows = phones ? rows : rows.filter(partFilters.stockMatch);
+    const candidates = phones ? localRows : partFilters.filterVariants([...localRows, ...partFilters.supplierRows()]);
+    const filtered = candidates.filter(row => {
+        if (phones && wantedBrand && fold(catalogueBrand(row)) !== wantedBrand) return false;
         const searchable = fold([catalogueBrand(row), row.model, row.name, category === 'parts' ? partName(row) : '', row.storage, row.color, row.quality, row.grade].join(' '));
         return words.every(word => searchable.includes(word));
     });
-    const phones = category === 'phones';
     status.textContent = phones
         ? t(filtered.length === 1 ? '1 téléphone' : filtered.length + ' téléphones', filtered.length === 1 ? '1 phone' : filtered.length + ' phones')
         : t(filtered.length === 1 ? '1 pièce' : filtered.length + ' pièces', filtered.length === 1 ? '1 part' : filtered.length + ' parts');
@@ -224,7 +232,7 @@ function render() {
     results.replaceChildren(...cards);
     more.hidden = filtered.length <= limit;
     if (!phones && missingPart.dataset.edited !== 'true') {
-        missingPart.value = [brand.selectedIndex > 0 ? brand.options[brand.selectedIndex].text : '', search.value.trim()].filter(Boolean).join(' ');
+        missingPart.value = [partFilters.partLabel(), search.value.trim()].filter(Boolean).join(' ');
         updateMissingActions();
     }
 }
@@ -258,14 +266,18 @@ async function load() {
         }
         if (sequence !== requestSequence) return;
         rows = store.get(requested).list;
-        const brands = new Map();
-        for (const row of rows) {
-            const label = catalogueBrand(row);
-            if (label && !brands.has(fold(label))) brands.set(fold(label), label);
+        if (requested === 'parts') {
+            partFilters.inventory(rows);
+        } else {
+            const brands = new Map();
+            for (const row of rows) {
+                const label = catalogueBrand(row);
+                if (label && !brands.has(fold(label))) brands.set(fold(label), label);
+            }
+            brand.length = 1;
+            for (const [key, value] of [...brands].sort((a, b) => a[1].localeCompare(b[1], english ? 'en' : 'fr'))) brand.add(new Option(value, key));
+            if (brands.has(selected)) brand.value = selected;
         }
-        brand.length = 1;
-        for (const [key, value] of [...brands].sort((a, b) => a[1].localeCompare(b[1], english ? 'en' : 'fr'))) brand.add(new Option(value, key));
-        if (brands.has(selected)) brand.value = selected;
         brand.disabled = false;
         search.disabled = false;
         byId('catalogue-missing').hidden = category !== 'parts';
@@ -281,6 +293,7 @@ function section() {
     const next = location.hash === '#pieces' ? 'parts' : 'phones';
     if (next === category) return;
     category = next;
+    partFilters.activate(next === 'parts');
     limit = pageSize;
     search.value = '';
     missingPart.value = '';
@@ -303,7 +316,10 @@ missingPart.addEventListener('input', () => {
     updateMissingActions();
 });
 for (const [control, event] of [[search, 'input'], [brand, 'change']]) {
-    control.addEventListener(event, () => { limit = pageSize; render(); });
+    control.addEventListener(event, () => {
+        if (category === 'parts' && control === brand) partFilters.brandChanged();
+        limit = pageSize; render();
+    });
 }
 more.addEventListener('click', () => {
     const firstNew = results.children.length;
