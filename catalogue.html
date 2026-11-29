@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Téléphones et pièces détachées · Morzine Capture</title>
+
+    <!-- Fonts: Playfair Display (Serif) + Outfit (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="catalogue.css">
+    <link rel="icon" href="Logo.png" type="image/png">
+    <script src="catalogue.js" type="module"></script>
+</head>
+
+<body class="catalogue-page">
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="nav-logo">
+                <img src="MORZINE LOGO-C6.png" alt="">
+                <span>MORZINECAPTURE</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html#reparation">Réparation</a>
+                <a href="index.html#services">Expertise</a>
+                <a href="catalogue.html" aria-current="page">Collection</a>
+                <a href="index.html#contact">L'Atelier</a>
+            </div>
+            <a href="catalogue_en.html" class="lang-switch">🇬🇧 EN</a>
+            <a href="index.html#contact" class="nav-cta">Prendre RDV</a>
+        </div>
+    </nav>
+
+    <main id="collection" class="collection container">
+        <header class="collection-heading">
+            <h1>La collection<span class="text-gold">.</span></h1>
+            <nav class="collection-sections" aria-label="Rubriques du catalogue">
+                <a id="telephones" href="#telephones" data-section="phones" aria-current="location">Téléphones</a>
+                <a id="pieces" href="#pieces" data-section="parts">Pièces détachées</a>
+            </nav>
+        </header>
+        <section aria-label="Téléphones et pièces détachées" class="collection-content">
+            <div class="collection-filters">
+                <label for="catalogue-brand">Marque
+                    <select id="catalogue-brand"><option value="">Toutes les marques</option></select>
+                </label>
+                <label for="catalogue-search">Rechercher
+                    <input id="catalogue-search" type="search" maxlength="120" placeholder="Modèle, capacité, couleur…">
+                </label>
+            </div>
+            <p id="catalogue-status" role="status" aria-live="polite"></p>
+            <button id="catalogue-retry" class="collection-link" type="button" hidden>Réessayer</button>
+            <div id="catalogue-results" class="collection-grid"></div>
+            <button id="catalogue-more" type="button" class="btn-outline collection-more" hidden>Afficher plus</button>
+            <aside id="catalogue-missing" class="collection-missing" hidden>
+                <h2>Une autre pièce ?</h2>
+                <label for="missing-part">Appareil et pièce recherchée
+                    <input id="missing-part" maxlength="160" placeholder="Ex. iPhone 12 · caméra arrière">
+                </label>
+                <p>Pièce normalement disponible sous 24 h. L’atelier vous confirme le délai et le prix.</p>
+                <div id="missing-actions" class="collection-actions"></div>
+            </aside>
+            <noscript><p>Activez JavaScript pour consulter le stock ou contactez l’atelier. <a class="collection-link" href="index.html#contact">Contacter l’atelier</a></p></noscript>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 MorzineCapture. L'Excellence Alpine.</p>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phones and spare parts · Morzine Capture</title>
+
+    <!-- Fonts: Playfair Display (Serif) + Outfit (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="catalogue.css">
+    <link rel="icon" href="Logo.png" type="image/png">
+    <script src="catalogue.js" type="module"></script>
+</head>
+
+<body class="catalogue-page">
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index_en.html" class="nav-logo">
+                <img src="MORZINE LOGO-C6.png" alt="">
+                <span>MORZINECAPTURE</span>
+            </a>
+            <div class="nav-links">
+                <a href="index_en.html#reparation">Repair</a>
+                <a href="index_en.html#services">Expertise</a>
+                <a href="catalogue_en.html" aria-current="page">Collection</a>
+                <a href="index_en.html#contact">Workshop</a>
+            </div>
+            <a href="catalogue.html" class="lang-switch">🇫🇷 FR</a>
+            <a href="index_en.html#contact" class="nav-cta">Book Appointment</a>
+        </div>
+    </nav>
+
+    <main id="collection" class="collection container">
+        <header class="collection-heading">
+            <h1>The collection<span class="text-gold">.</span></h1>
+            <nav class="collection-sections" aria-label="Catalogue sections">
+                <a id="telephones" href="#telephones" data-section="phones" aria-current="location">Phones</a>
+                <a id="pieces" href="#pieces" data-section="parts">Spare parts</a>
+            </nav>
+        </header>
+        <section aria-label="Phones and spare parts" class="collection-content">
+            <div class="collection-filters">
+                <label for="catalogue-brand">Brand
+                    <select id="catalogue-brand"><option value="">All brands</option></select>
+                </label>
+                <label for="catalogue-search">Search
+                    <input id="catalogue-search" type="search" maxlength="120" placeholder="Model, capacity, colour…">
+                </label>
+            </div>
+            <p id="catalogue-status" role="status" aria-live="polite"></p>
+            <button id="catalogue-retry" class="collection-link" type="button" hidden>Try again</button>
+            <div id="catalogue-results" class="collection-grid"></div>
+            <button id="catalogue-more" type="button" class="btn-outline collection-more" hidden>Show more</button>
+            <aside id="catalogue-missing" class="collection-missing" hidden>
+                <h2>Looking for another part?</h2>
+                <label for="missing-part">Device and part needed
+                    <input id="missing-part" maxlength="160" placeholder="E.g. iPhone 12 · rear camera">
+                </label>
+                <p>Parts are usually available within 24 hours. The workshop will confirm the lead time and price.</p>
+                <div id="missing-actions" class="collection-actions"></div>
+            </aside>
+            <noscript><p>Enable JavaScript to see stock, or contact the workshop. <a class="collection-link" href="index_en.html#contact">Contact the workshop</a></p></noscript>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 MorzineCapture. Alpine Excellence.</p>
+    </footer>
+
+</body>
+
+</html>
