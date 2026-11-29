@@ -3,6 +3,7 @@ import { createPartFilters } from './catalogue-pieces.js';
 
 const english = document.documentElement.lang === 'en';
 const t = (fr, en) => english ? en : fr;
+const usualPartDelay = t('Pièce normalement disponible sous 24 h', 'Usually available within 24 hours');
 const home = english ? 'index_en.html' : 'index.html';
 const imagesOrigin = 'https://king-of-gsm-b2c.vercel.app';
 const money = new Intl.NumberFormat(english ? 'en-IE' : 'fr-FR', { style: 'currency', currency: 'EUR' });
@@ -12,6 +13,11 @@ const brand = byId('catalogue-brand');
 const results = byId('catalogue-results');
 const status = byId('catalogue-status');
 const missingPart = byId('missing-part');
+const missingPanel = byId('catalogue-missing');
+const missingTitle = missingPanel.querySelector('h2');
+const missingNote = missingPanel.querySelector('p');
+const defaultMissingTitle = missingTitle.textContent;
+const defaultMissingNote = missingNote.textContent;
 const more = byId('catalogue-more');
 const retry = byId('catalogue-retry');
 const store = new Map();
@@ -204,7 +210,7 @@ function partCard(row) {
     card.append(node('small', device, 'collection-brand'), node('h2', title));
     if (row.quality) card.append(node('p', row.quality, 'collection-details'));
     card.append(node('p', row.in_stock === true ? t('En stock à Morzine', 'In stock in Morzine')
-        : t('Pièce normalement disponible sous 24 h', 'Usually available within 24 hours'), 'collection-stock'));
+        : usualPartDelay, 'collection-stock'));
     // Keep the workshop's original part designation on the request in either language.
     const namedModel = row.name?.match(/\b(?:iPhone\s+(?:\d+|SE|XR|XS)(?:\s+(?:Pro\s+Max|Pro|Plus|Mini|Max))?|Galaxy\s+[A-Z]\d+[A-Z]?(?:\s+[45]G)?|(?:Google\s+)?Pixel\s+\d+[a-z]?)(?=\b)/i);
     const requestDevice = genericModel && maker !== t('Universel', 'Universal') ? (namedModel?.[0] || '') : device;
@@ -227,7 +233,13 @@ function render() {
     status.textContent = phones
         ? t(filtered.length === 1 ? '1 téléphone' : filtered.length + ' téléphones', filtered.length === 1 ? '1 phone' : filtered.length + ' phones')
         : t(filtered.length === 1 ? '1 pièce' : filtered.length + ' pièces', filtered.length === 1 ? '1 part' : filtered.length + ' parts');
-    if (!filtered.length) status.textContent = t('Aucun résultat pour cette recherche.', 'No results for this search.');
+    if (!filtered.length) status.textContent = phones
+        ? t('Aucun résultat pour cette recherche.', 'No results for this search.')
+        : usualPartDelay;
+    if (!phones) {
+        missingTitle.textContent = filtered.length ? defaultMissingTitle : t('Commander ou prendre rendez-vous', 'Order or book a repair');
+        missingNote.textContent = filtered.length ? defaultMissingNote : t('L’atelier vous confirme le délai et le prix.', 'The workshop will confirm the lead time and price.');
+    }
     const cards = filtered.slice(0, limit).map(phones ? phoneCard : partCard);
     results.replaceChildren(...cards);
     more.hidden = filtered.length <= limit;
@@ -247,7 +259,7 @@ async function load() {
     retry.hidden = true;
     brand.disabled = true;
     search.disabled = true;
-    byId('catalogue-missing').hidden = true;
+    missingPanel.hidden = true;
     status.textContent = t('Chargement du catalogue…', 'Loading the catalogue…');
     try {
         if (!store.has(requested) || Date.now() - store.get(requested).time >= maxAge) {
@@ -280,7 +292,7 @@ async function load() {
         }
         brand.disabled = false;
         search.disabled = false;
-        byId('catalogue-missing').hidden = category !== 'parts';
+        missingPanel.hidden = category !== 'parts';
         render();
     } catch {
         if (sequence !== requestSequence) return;
@@ -318,6 +330,7 @@ missingPart.addEventListener('input', () => {
 for (const [control, event] of [[search, 'input'], [brand, 'change']]) {
     control.addEventListener(event, () => {
         if (category === 'parts' && control === brand) partFilters.brandChanged();
+        if (control === search) delete missingPart.dataset.edited;
         limit = pageSize; render();
     });
 }
