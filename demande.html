@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demande à l’atelier · Morzine Capture</title>
+
+    <!-- Fonts: Playfair Display (Serif) + Outfit (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="demande.css">
+    <link rel="icon" href="Logo.png" type="image/png">
+    <script src="demande.js" type="module"></script>
+</head>
+
+<body class="request-page">
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="nav-logo">
+                <img src="MORZINE LOGO-C6.png" alt="">
+                <span>MORZINECAPTURE</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html#reparation">Réparation</a>
+                <a href="index.html#services">Expertise</a>
+                <a href="catalogue.html">Collection</a>
+                <a href="index.html#contact">L'Atelier</a>
+            </div>
+            <a href="demande_en.html" class="lang-switch">🇬🇧 EN</a>
+            <a href="demande.html#action=appointment_request" class="nav-cta">Prendre RDV</a>
+        </div>
+    </nav>
+
+    <main class="contact-section request-main">
+        <div class="container contact-container">
+            <div class="contact-info">
+                <h1 id="request-title">Demander un rendez-vous</h1>
+                <p id="request-intro">L’atelier vous recontactera pour convenir d’un créneau.</p>
+                <div class="contact-detail">
+                    <strong>Morzine Capture</strong>
+                    <p>115 rue du Bourg, 74110 Morzine</p>
+                    <a href="tel:+33661510978">06 61 51 09 78</a>
+                </div>
+            </div>
+            <div>
+                <form id="workshop-request" class="contact-form" method="post" action="/api/demandes">
+                    <fieldset disabled>
+                        <label for="device">Appareil ou modèle</label>
+                        <input id="device" name="device" required maxlength="160" placeholder="Ex. iPhone 15 Plus">
+                        <label id="part-label" for="part">Pièce concernée (facultatif)</label>
+                        <input id="part" name="part" maxlength="160">
+                        <label for="name">Votre nom</label>
+                        <input id="name" name="name" autocomplete="name" required minlength="2" maxlength="100">
+                        <p id="contact-hint">Indiquez un téléphone ou un e-mail pour que l’atelier puisse vous répondre.</p>
+                        <label for="phone">Téléphone</label>
+                        <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" aria-describedby="contact-hint">
+                        <label for="email">E-mail</label>
+                        <input id="email" name="email" type="email" autocomplete="email" maxlength="180" aria-describedby="contact-hint">
+                        <label for="message">Précisions (facultatif)</label>
+                        <textarea id="message" name="message" rows="3" maxlength="1500"></textarea>
+                        <button id="submit-request" type="submit" class="btn-submit">Envoyer la demande</button>
+                    </fieldset>
+                </form>
+                <p id="request-status" role="status" tabindex="-1"></p>
+                <noscript><p>Activez JavaScript pour envoyer votre demande en ligne, ou appelez l’atelier.</p></noscript>
+                <a class="return-link" href="catalogue.html#pieces">Retour aux pièces détachées</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 MorzineCapture. L'Excellence Alpine.</p>
+    </footer>
+
+</body>
+
+</html>

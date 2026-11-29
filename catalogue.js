@@ -171,16 +171,21 @@ function partName(row) {
         .replace(/câble/gi, 'Cable').replace(/\bvers\b/gi, 'to').replace(/\bnoir\b/gi, 'Black');
 }
 
-function partActions(description) {
+function partActions(device, part) {
     const actions = node('div', '', 'collection-actions');
-    function message(appointment) {
-        const details = typeof description === 'function' ? description() : description;
-        if (!details) return appointment ? t('Je souhaite prendre rendez-vous pour une réparation.', 'I would like to book a repair appointment.') : t('Je souhaite commander une pièce détachée.', 'I would like to order a spare part.');
-        return appointment ? t('Je souhaite prendre rendez-vous pour ', 'I would like to book a repair for ') + details + '.'
-            : t('Je souhaite commander ', 'I would like to order ') + details + '.';
+    for (const [action, label] of [['part_order', t('Commander', 'Order')], ['appointment_request', t('Prendre rendez-vous', 'Book a repair')]]) {
+        const link = node('a', label, 'collection-link');
+        const context = new URLSearchParams({ action });
+        if (device) context.set('device', device);
+        if (part) context.set('part', part);
+        link.href = (english ? 'demande_en.html#' : 'demande.html#') + context.toString();
+        actions.append(link);
     }
-    actions.append(contact(t('Commander', 'Order'), () => message(false)), contact(t('Prendre rendez-vous', 'Book a repair'), () => message(true)));
     return actions;
+}
+
+function updateMissingActions() {
+    byId('missing-actions').replaceChildren(partActions('', missingPart.value.trim()));
 }
 
 function partCard(row) {
@@ -194,7 +199,10 @@ function partCard(row) {
     if (row.quality) card.append(node('p', row.quality, 'collection-details'));
     card.append(node('p', row.in_stock === true ? t('En stock à Morzine', 'In stock in Morzine')
         : t('Pièce normalement disponible sous 24 h', 'Usually available within 24 hours'), 'collection-stock'));
-    card.append(partActions([device, title, row.quality].filter(Boolean).join(' · ')));
+    // Keep the workshop's original part designation on the request in either language.
+    const namedModel = row.name?.match(/\b(?:iPhone\s+(?:\d+|SE|XR|XS)(?:\s+(?:Pro\s+Max|Pro|Plus|Mini|Max))?|Galaxy\s+[A-Z]\d+[A-Z]?(?:\s+[45]G)?|(?:Google\s+)?Pixel\s+\d+[a-z]?)(?=\b)/i);
+    const requestDevice = genericModel && maker !== t('Universel', 'Universal') ? (namedModel?.[0] || '') : device;
+    card.append(partActions(requestDevice, [row.name, row.quality].filter(Boolean).join(' · ')));
     return card;
 }
 
@@ -215,7 +223,10 @@ function render() {
     const cards = filtered.slice(0, limit).map(phones ? phoneCard : partCard);
     results.replaceChildren(...cards);
     more.hidden = filtered.length <= limit;
-    if (!phones && missingPart.dataset.edited !== 'true') missingPart.value = [brand.selectedIndex > 0 ? brand.options[brand.selectedIndex].text : '', search.value.trim()].filter(Boolean).join(' ');
+    if (!phones && missingPart.dataset.edited !== 'true') {
+        missingPart.value = [brand.selectedIndex > 0 ? brand.options[brand.selectedIndex].text : '', search.value.trim()].filter(Boolean).join(' ');
+        updateMissingActions();
+    }
 }
 
 async function load() {
@@ -286,8 +297,11 @@ function section() {
     load();
 }
 
-byId('missing-actions').replaceChildren(partActions(() => missingPart.value.trim()));
-missingPart.addEventListener('input', () => { missingPart.dataset.edited = 'true'; });
+updateMissingActions();
+missingPart.addEventListener('input', () => {
+    missingPart.dataset.edited = 'true';
+    updateMissingActions();
+});
 for (const [control, event] of [[search, 'input'], [brand, 'change']]) {
     control.addEventListener(event, () => { limit = pageSize; render(); });
 }
