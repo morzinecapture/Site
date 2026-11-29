@@ -12,12 +12,7 @@ const search = byId('catalogue-search');
 const brand = byId('catalogue-brand');
 const results = byId('catalogue-results');
 const status = byId('catalogue-status');
-const missingPart = byId('missing-part');
 const missingPanel = byId('catalogue-missing');
-const missingTitle = missingPanel.querySelector('h2');
-const missingNote = missingPanel.querySelector('p');
-const defaultMissingTitle = missingTitle.textContent;
-const defaultMissingNote = missingNote.textContent;
 const more = byId('catalogue-more');
 const retry = byId('catalogue-retry');
 const store = new Map();
@@ -29,7 +24,6 @@ let limit;
 let requestSequence = 0;
 const partFilters = createPartFilters({brand, brandName, catalogueBrand, t, onChange() {
     limit = pageSize;
-    delete missingPart.dataset.edited;
     render();
 }});
 
@@ -196,25 +190,26 @@ function partActions(device, part) {
     return actions;
 }
 
-function updateMissingActions() {
-    byId('missing-actions').replaceChildren(partActions(partFilters.device(), missingPart.value.trim()));
+function partContext(row) {
+    const maker = catalogueBrand(row);
+    const genericModel = !row.model || fold(row.model) === fold(row.name) || /^(universal|universel|generic)$/i.test(row.model.trim());
+    const device = [maker, genericModel ? '' : row.model].filter(Boolean).join(' ');
+    // Workshop records sometimes identify the model only in the original part name.
+    const namedModel = row.name?.match(/\b(?:iPhone\s+(?:\d+|SE|XR|XS)(?:\s+(?:Pro\s+Max|Pro|Plus|Mini|Max))?|Galaxy\s+[A-Z]\d+[A-Z]?(?:\s+[45]G)?|(?:Google\s+)?Pixel\s+\d+[a-z]?)(?=\b)/i);
+    const requestDevice = genericModel && maker !== t('Universel', 'Universal') ? (namedModel?.[0] || '') : device;
+    return { device, requestDevice, part: [row.name, row.quality].filter(Boolean).join(' · ') };
 }
 
 function partCard(row) {
     const card = node('article', '', 'collection-card collection-part');
-    const maker = catalogueBrand(row);
-    const genericModel = !row.model || fold(row.model) === fold(row.name) || /^(universal|universel|generic)$/i.test(row.model.trim());
-    const device = [maker, genericModel ? '' : row.model].filter(Boolean).join(' ');
+    const { device, requestDevice, part } = partContext(row);
     const name = partName(row);
     const title = name || t('Pièce détachée', 'Spare part');
     card.append(node('small', device, 'collection-brand'), node('h2', title));
     if (row.quality) card.append(node('p', row.quality, 'collection-details'));
     card.append(node('p', row.in_stock === true ? t('En stock à Morzine', 'In stock in Morzine')
-        : usualPartDelay, 'collection-stock'));
-    // Keep the workshop's original part designation on the request in either language.
-    const namedModel = row.name?.match(/\b(?:iPhone\s+(?:\d+|SE|XR|XS)(?:\s+(?:Pro\s+Max|Pro|Plus|Mini|Max))?|Galaxy\s+[A-Z]\d+[A-Z]?(?:\s+[45]G)?|(?:Google\s+)?Pixel\s+\d+[a-z]?)(?=\b)/i);
-    const requestDevice = genericModel && maker !== t('Universel', 'Universal') ? (namedModel?.[0] || '') : device;
-    card.append(partActions(requestDevice, [row.name, row.quality].filter(Boolean).join(' · ')));
+        : usualPartDelay, row.in_stock === true ? 'collection-stock' : 'collection-stock part-delay-label'));
+    card.append(partActions(requestDevice, part));
     return card;
 }
 
@@ -237,16 +232,19 @@ function render() {
         ? t('Aucun résultat pour cette recherche.', 'No results for this search.')
         : usualPartDelay;
     if (!phones) {
-        missingTitle.textContent = filtered.length ? defaultMissingTitle : t('Commander ou prendre rendez-vous', 'Order or book a repair');
-        missingNote.textContent = filtered.length ? defaultMissingNote : t('L’atelier vous confirme le délai et le prix.', 'The workshop will confirm the lead time and price.');
+        const delayed = !filtered.some(row => row.in_stock === true);
+        status.classList.add('parts-status');
+        status.classList.toggle('parts-delay', delayed);
+        if (delayed) status.textContent = usualPartDelay;
+        const item = filtered.length === 1 ? partContext(filtered[0]) : null;
+        const device = item?.requestDevice || partFilters.device();
+        const part = item?.part || [partFilters.partLabel(), search.value.trim()].filter(Boolean).join(' ');
+        byId('request-selection').textContent = [device, item ? partName(filtered[0]) : part].filter(Boolean).join(' · ') || t('Votre demande de pièce', 'Your parts enquiry');
+        byId('missing-actions').replaceChildren(partActions(device, part));
     }
     const cards = filtered.slice(0, limit).map(phones ? phoneCard : partCard);
     results.replaceChildren(...cards);
     more.hidden = filtered.length <= limit;
-    if (!phones && missingPart.dataset.edited !== 'true') {
-        missingPart.value = [partFilters.partLabel(), search.value.trim()].filter(Boolean).join(' ');
-        updateMissingActions();
-    }
 }
 
 async function load() {
@@ -260,6 +258,7 @@ async function load() {
     brand.disabled = true;
     search.disabled = true;
     missingPanel.hidden = true;
+    status.classList.remove('parts-status', 'parts-delay');
     status.textContent = t('Chargement du catalogue…', 'Loading the catalogue…');
     try {
         if (!store.has(requested) || Date.now() - store.get(requested).time >= maxAge) {
@@ -308,8 +307,6 @@ function section() {
     partFilters.activate(next === 'parts');
     limit = pageSize;
     search.value = '';
-    missingPart.value = '';
-    delete missingPart.dataset.edited;
     brand.length = 1;
     search.placeholder = next === 'phones' ? t('Modèle, capacité, couleur…', 'Model, capacity, colour…')
         : t('Appareil ou nom de la pièce', 'Device or part name');
@@ -322,15 +319,9 @@ function section() {
     load();
 }
 
-updateMissingActions();
-missingPart.addEventListener('input', () => {
-    missingPart.dataset.edited = 'true';
-    updateMissingActions();
-});
 for (const [control, event] of [[search, 'input'], [brand, 'change']]) {
     control.addEventListener(event, () => {
         if (category === 'parts' && control === brand) partFilters.brandChanged();
-        if (control === search) delete missingPart.dataset.edited;
         limit = pageSize; render();
     });
 }
