@@ -1,0 +1,26 @@
+.request-main { padding: clamp(140px,15vw,205px) 0 clamp(60px,9vw,105px); min-height: 90vh; }
+.request-main h1 { color: var(--text-light); font-size: clamp(2.4rem,5vw,4.5rem); line-height: 1.15; margin-bottom: 1.5rem; }
+.request-main .contact-info > p { max-width: 34rem; margin-bottom: 2.5rem; }
+.request-main fieldset { min-width: 0; border: 0; }
+.request-main label { display: block; }
+.request-main input, .request-main textarea { font-size: 1rem; }
+.request-main input { padding-top: .4rem; }
+.request-main fieldset:disabled .btn-submit { opacity: .7; cursor: wait; }
+.request-main #contact-hint { margin-bottom: 1rem; color: #d6d3d1; }
+.request-main #request-status:not(:empty) { margin: 1rem 0; color: white; }
+.request-main .return-link { display: inline-block; margin-top: 1rem; text-decoration: underline; text-underline-offset: .2em; }
+.request-main .contact-detail strong { color: #fbb46f; }
+.request-main :focus-visible { outline: 2px solid #fbb46f; outline-offset: 3px; }
+@media (max-width: 960px) {
+    .request-page .nav-links { display: none; }
+    .request-main .contact-container { grid-template-columns: minmax(0,1fr); gap: 1.5rem; }
+    .request-main .contact-detail { margin-bottom: 0; }
+}
+@media (max-width: 600px) {
+    .request-page .nav-container, .request-main .container { width: 90%; }
+    .request-page .nav-container { gap: .45rem; flex-wrap: wrap; }
+    .request-page .nav-logo { font-size: .95rem; gap: .35rem; }
+    .request-page .nav-logo img { height: 32px; }
+    .request-page .lang-switch { margin-left: auto; }
+    .request-page .nav-cta { padding: .55rem .65rem; font-size: .8rem; }
+}

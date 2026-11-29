@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workshop request · Morzine Capture</title>
+
+    <!-- Fonts: Playfair Display (Serif) + Outfit (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="demande.css">
+    <link rel="icon" href="Logo.png" type="image/png">
+    <script src="demande.js" type="module"></script>
+</head>
+
+<body class="request-page">
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index_en.html" class="nav-logo">
+                <img src="MORZINE LOGO-C6.png" alt="">
+                <span>MORZINECAPTURE</span>
+            </a>
+            <div class="nav-links">
+                <a href="index_en.html#reparation">Repair</a>
+                <a href="index_en.html#services">Expertise</a>
+                <a href="catalogue_en.html">Collection</a>
+                <a href="index_en.html#contact">Workshop</a>
+            </div>
+            <a href="demande.html" class="lang-switch">🇫🇷 FR</a>
+            <a href="demande_en.html#action=appointment_request" class="nav-cta">Book Appointment</a>
+        </div>
+    </nav>
+
+    <main class="contact-section request-main">
+        <div class="container contact-container">
+            <div class="contact-info">
+                <h1 id="request-title">Request an appointment</h1>
+                <p id="request-intro">The workshop will contact you to arrange a time.</p>
+                <div class="contact-detail">
+                    <strong>Morzine Capture</strong>
+                    <p>115 rue du Bourg, 74110 Morzine</p>
+                    <a href="tel:+33661510978">+33 6 61 51 09 78</a>
+                </div>
+            </div>
+            <div>
+                <form id="workshop-request" class="contact-form" method="post" action="/api/demandes">
+                    <fieldset disabled>
+                        <label for="device">Device or model</label>
+                        <input id="device" name="device" required maxlength="160" placeholder="E.g. iPhone 15 Plus">
+                        <label id="part-label" for="part">Part needed (optional)</label>
+                        <input id="part" name="part" maxlength="160">
+                        <label for="name">Your name</label>
+                        <input id="name" name="name" autocomplete="name" required minlength="2" maxlength="100">
+                        <p id="contact-hint">Enter a phone number or an email address so the workshop can reply.</p>
+                        <label for="phone">Phone</label>
+                        <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" aria-describedby="contact-hint">
+                        <label for="email">E-mail</label>
+                        <input id="email" name="email" type="email" autocomplete="email" maxlength="180" aria-describedby="contact-hint">
+                        <label for="message">Additional details (optional)</label>
+                        <textarea id="message" name="message" rows="3" maxlength="1500"></textarea>
+                        <button id="submit-request" type="submit" class="btn-submit">Send request</button>
+                    </fieldset>
+                </form>
+                <p id="request-status" role="status" tabindex="-1"></p>
+                <noscript><p>Enable JavaScript to send your request online, or call the workshop.</p></noscript>
+                <a class="return-link" href="catalogue_en.html#pieces">Back to spare parts</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 MorzineCapture. Alpine Excellence.</p>
+    </footer>
+
+</body>
+
+</html>
