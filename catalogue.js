@@ -1,8 +1,12 @@
 import { photos } from './catalogue-photos.js';
 import { createPartFilters } from './catalogue-pieces.js';
+import { mountSearch } from './catalogue-recherche.js';
 
 const english = document.documentElement.lang === 'en';
 const t = (fr, en) => english ? en : fr;
+const searchContainer = document.querySelector('[data-catalogue-search]');
+const repairHome = searchContainer.dataset.catalogueSearch === 'repair';
+mountSearch(searchContainer, t);
 const usualPartDelay = t('Pièce normalement disponible sous 24 h', 'Usually available within 24 hours');
 const home = english ? 'index_en.html' : 'index.html';
 const imagesOrigin = 'https://king-of-gsm-b2c.vercel.app';
@@ -215,6 +219,14 @@ function partCard(row) {
 
 function render() {
     if (!rows) return;
+    const waitingForSearch = repairHome && !search.value.trim() && !byId('part-model').value && !byId('model-search').value.trim();
+    status.hidden = waitingForSearch;
+    missingPanel.hidden = category !== 'parts' || waitingForSearch;
+    if (waitingForSearch) {
+        results.replaceChildren();
+        more.hidden = true;
+        return;
+    }
     const words = fold(search.value.trim()).split(/\s+/).filter(Boolean);
     const wantedBrand = brand.value;
     const phones = category === 'phones';
@@ -258,6 +270,7 @@ async function load() {
     brand.disabled = true;
     search.disabled = true;
     missingPanel.hidden = true;
+    status.hidden = false;
     status.classList.remove('parts-status', 'parts-delay');
     status.textContent = t('Chargement du catalogue…', 'Loading the catalogue…');
     try {
@@ -301,7 +314,7 @@ async function load() {
 }
 
 function section() {
-    const next = location.hash === '#pieces' ? 'parts' : 'phones';
+    const next = repairHome || location.hash === '#pieces' ? 'parts' : 'phones';
     if (next === category) return;
     category = next;
     partFilters.activate(next === 'parts');
@@ -314,8 +327,7 @@ function section() {
         if (link.dataset.section === next) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
     }
-    const language = document.querySelector('.lang-switch');
-    language.hash = next === 'parts' ? 'pieces' : 'telephones';
+    if (!repairHome) document.querySelector('.lang-switch').hash = next === 'parts' ? 'pieces' : 'telephones';
     load();
 }
 

@@ -1,5 +1,5 @@
 /* The catalogue extends the existing boutique typography, bronze accents and sharp-edged controls. */
-.catalogue-page [hidden] { display: none !important; }
+.catalogue-page [hidden], .home-repair-search [hidden] { display: none !important; }
 .collection {
     padding-top: clamp(130px, 12vw, 170px);
     padding-bottom: clamp(60px, 8vw, 110px);
@@ -192,17 +192,32 @@
 #missing-actions .collection-link:first-child { color: white; background: #382b23; border-color: #382b23; }
 #missing-actions .collection-link:hover { background: #eee5d9; }
 #missing-actions .collection-link:first-child:hover { background: #593a27; }
+.repair-search-shortcut {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: .35rem 1rem;
+    text-decoration: underline;
+    text-underline-offset: .26em;
+}
+.home-repair-search { background: #fcfaf6; border-block: 1px solid #e6dbcf; scroll-margin-top: 90px; }
+.home-repair-search .collection { min-height: 0; padding-block: clamp(2.5rem, 5vw, 5rem); }
+#repair-search-title { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.15; }
+.home-repair-search .collection-filters { margin-bottom: 0; }
+.home-repair-search .collection-filters label:has(:disabled):not([for="catalogue-brand"], [for="catalogue-search"]) { display: none; }
+.home-repair-search .collection-grid:empty { display: none; }
 @media (max-width: 960px) {
     .catalogue-page .nav-links { display: none; }
     .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-    .catalogue-page .nav-container, .collection { width: 90%; }
-    .catalogue-page .nav-container { gap: .5rem; flex-wrap: wrap; }
-    .catalogue-page .nav-logo { gap: .35rem; font-size: .95rem; }
-    .catalogue-page .nav-logo img { height: 32px; }
-    .catalogue-page .nav-cta { padding: .55rem .65rem; font-size: .8rem; }
-    .catalogue-page .lang-switch { margin-left: auto; }
+    :is(.catalogue-page, .workshop-home) .nav-container, .collection { width: 90%; }
+    :is(.catalogue-page, .workshop-home) .nav-container { gap: .5rem; flex-wrap: wrap; }
+    :is(.catalogue-page, .workshop-home) .nav-logo { gap: .35rem; font-size: .95rem; }
+    :is(.catalogue-page, .workshop-home) .nav-logo img { height: 32px; }
+    :is(.catalogue-page, .workshop-home) .nav-cta { padding: .55rem .65rem; font-size: .8rem; }
+    :is(.catalogue-page, .workshop-home) .lang-switch { margin-left: auto; }
+    .workshop-home .navbar { padding-block: .65rem; }
     .collection { padding-top: 110px; }
     .collection-filters, .collection-grid { grid-template-columns: minmax(0, 1fr); }
     .collection-filters { margin-top: 1.25rem; gap: .65rem; }

@@ -1,3 +1,5 @@
+import { groupModels, modelId, modelKey } from './catalogue-modeles.js';
+
 const groups = [
     ['screen', 'Écran', 'Screen', /(?:ecran|screen|display)/],
     ['battery', 'Batterie', 'Battery', /batterie|battery/],
@@ -14,10 +16,6 @@ const key = (value) =>
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .trim();
-const modelKey = (value) =>
-    key(value)
-        .replace(/\+/g, 'plus')
-        .replace(/[^a-z0-9]/g, '');
 const unlisted = '__other__';
 
 export function createPartFilters({ brand, brandName, catalogueBrand, t, onChange }) {
@@ -36,6 +34,7 @@ export function createPartFilters({ brand, brandName, catalogueBrand, t, onChang
         variants = [],
         active = false,
         directoryFailed = false;
+    let modelGroups = new Map();
     let queryId = 0,
         variantState = 'idle',
         directoryTime = 0,
@@ -77,9 +76,12 @@ export function createPartFilters({ brand, brandName, catalogueBrand, t, onChang
     }
     function stockMatch(row) {
         const selected = selectedModel();
+        const maker = catalogueBrand(row);
+        const name = stockModel(row);
+        const id = modelId(maker, name);
         const matchesModel = selected
-            ? modelKey(stockModel(row)) === modelKey(selected)
-            : modelKey([catalogueBrand(row), stockModel(row)].join(' ')).includes(modelKey(modelSearch.value));
+            ? id === modelId(selectedBrand(), selected)
+            : matchesSearch(modelGroups.get(id) || { label: name, aliases: [] });
         return (
             (!brand.value || key(catalogueBrand(row)) === key(selectedBrand())) &&
             matchesModel &&
@@ -93,7 +95,7 @@ export function createPartFilters({ brand, brandName, catalogueBrand, t, onChang
         for (const row of stock)
             if (
                 key(catalogueBrand(row)) === key(selectedBrand()) &&
-                (!selectedModel() || modelKey(stockModel(row)) === modelKey(selectedModel()))
+                (!selectedModel() || modelId(selectedBrand(), stockModel(row)) === modelId(selectedBrand(), selectedModel()))
             )
                 ids.add(partGroup(row.name));
         part.replaceChildren(
@@ -110,20 +112,17 @@ export function createPartFilters({ brand, brandName, catalogueBrand, t, onChang
         if ([...part.options].some((opt) => opt.value === before)) part.value = before;
         part.disabled = !selectedModel();
     }
+    function matchesSearch(group) {
+        const query = modelKey(modelSearch.value);
+        return !query || modelId(selectedBrand(), modelSearch.value) === modelId(selectedBrand(), group.label) ||
+            [group.label, ...group.aliases].some(name => modelKey(selectedBrand() + ' ' + name).includes(query));
+    }
     function rebuildModels() {
-        const previous = model.value,
-            b = key(selectedBrand()),
-            q = modelKey(modelSearch.value);
-        const names = new Map();
-        const add = (raw) => {
-            const id = modelKey(raw);
-            if (id && !names.has(id) && (!q || modelKey(selectedBrand() + ' ' + raw).includes(q)))
-                names.set(id, raw);
-        };
-        if (b) {
-            for (const row of models) if (key(brandName(row.brand)) === b) add(row.model);
-            for (const row of stock) if (key(catalogueBrand(row)) === b) add(stockModel(row));
-        }
+        const previous = model.value;
+        const b = key(selectedBrand());
+        const directoryNames = models.filter(row => key(brandName(row.brand)) === b).map(row => row.model);
+        const stockNames = stock.filter(row => key(catalogueBrand(row)) === b).map(stockModel);
+        modelGroups = groupModels(selectedBrand(), [...directoryNames, ...stockNames]);
         model.replaceChildren(
             new Option(
                 b
@@ -132,11 +131,10 @@ export function createPartFilters({ brand, brandName, catalogueBrand, t, onChang
                 '',
             ),
         );
-        for (const name of [...names.values()].sort((a, b) =>
-            a.localeCompare(b, undefined, { numeric: true }),
-        ))
+        const matches = [...modelGroups.values()].filter(matchesSearch).map(group => group.label);
+        for (const name of matches.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })))
             model.add(new Option(name, name));
-        if (b && modelSearch.value.trim() && !names.has(q))
+        if (b && modelSearch.value.trim() && !modelGroups.has(modelId(selectedBrand(), modelSearch.value)))
             model.add(
                 new Option(t('Utiliser « ', 'Use “') + modelSearch.value.trim() + t(' »', '”'), unlisted),
             );
@@ -183,20 +181,18 @@ export function createPartFilters({ brand, brandName, catalogueBrand, t, onChang
             showNote();
             rebuildTypes();
             onChange();
-            try {
-                const response = await fetch(
-                    '/api/catalogue?' + new URLSearchParams({ type: 'variants', brand: b, model: m }),
-                );
+            const group = modelGroups.get(modelId(b, m));
+            const names = group ? [...group.aliases] : [m];
+            const responses = await Promise.allSettled(names.map(async raw => {
+                const response = await fetch('/api/catalogue?' + new URLSearchParams({ type: 'variants', brand: b, model: raw }));
                 if (!response.ok) throw Error();
                 const data = await response.json();
                 if (!Array.isArray(data.variants)) throw Error();
-                if (id !== queryId) return;
-                variants = data.variants;
-                variantState = 'ready';
-            } catch {
-                if (id !== queryId) return;
-                variantState = 'error';
-            }
+                return data.variants;
+            }));
+            if (id !== queryId) return;
+            variants = responses.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+            variantState = responses.some(result => result.status === 'rejected') ? 'error' : 'ready';
         }
         showNote();
         rebuildTypes();
@@ -219,8 +215,14 @@ export function createPartFilters({ brand, brandName, catalogueBrand, t, onChang
             loadingDirectory = false;
         }
         if (active) {
+            const selected = selectedModel();
             rebuildBrands();
             rebuildModels();
+            if (selected) {
+                const group = modelGroups.get(modelId(selectedBrand(), selected));
+                if (group) model.value = group.label;
+                refreshVariants();
+            }
             showNote();
         }
     }
@@ -242,12 +244,10 @@ export function createPartFilters({ brand, brandName, catalogueBrand, t, onChang
     });
     modelSearch.addEventListener('keydown', (event) => {
         if (event.key !== 'Enter' || !modelSearch.value.trim()) return;
-        const exact = [...model.options].find(
-            (opt) => opt.value && modelKey(opt.text) === modelKey(modelSearch.value),
-        );
+        const exact = modelGroups.get(modelId(selectedBrand(), modelSearch.value));
         if (exact || [...model.options].some((opt) => opt.value === unlisted)) {
             event.preventDefault();
-            model.value = exact?.value || unlisted;
+            model.value = exact?.label || unlisted;
             part.value = '';
             refreshVariants();
         }
