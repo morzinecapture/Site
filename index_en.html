@@ -14,10 +14,12 @@
         rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="catalogue.css">
+    <script type="module" src="catalogue.js"></script>
     <link rel="icon" href="favicon.ico" type="image/x-icon">
 </head>
 
-<body>
+<body class="workshop-home">
 
     <!-- Navigation -->
     <nav class="navbar">
@@ -53,6 +55,7 @@
                     Sales, premium repair, and accessories.
                 </p>
                 <a href="catalogue_en.html" class="btn-primary">Discover Collection</a>
+                <a href="#reparation" class="repair-search-shortcut">Find a repair part</a>
             </div>
             <div class="hero-image">
                 <!-- Premium Local Asset -->
@@ -61,8 +64,16 @@
         </div>
     </header>
 
+    <section id="reparation" class="home-repair-search" aria-labelledby="repair-search-title">
+        <div class="collection container">
+            <h2 id="repair-search-title">Find a repair part<span class="text-gold">.</span></h2>
+            <div data-catalogue-search="repair"></div>
+            <noscript><a href="demande_en.html#action=appointment_request">Request an appointment</a></noscript>
+        </div>
+    </section>
+
     <!-- Repair Motion Section (scroll-driven) -->
-    <section id="reparation" class="repair" data-repair aria-label="A screen repair, step by step">
+    <section id="atelier-en-mouvement" class="repair" data-repair aria-label="A screen repair, step by step">
       <div class="repair-sticky">
         <div class="repair-stage" data-stage>
             <img class="repair-frame" src="repair/frame-1.webp" srcset="repair/frame-1-m.webp 960w, repair/frame-1.webp 1672w" sizes="(max-width: 768px) 230vw, 100vw" width="1672" height="941" alt="Smartphone with a shattered screen on the workbench" decoding="async">
