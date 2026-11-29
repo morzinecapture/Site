@@ -72,13 +72,17 @@ export function createPartFilters({ brand, brandName, catalogueBrand, t, onChang
     }
     function device() {
         const b = selectedBrand(),
-            m = selectedModel();
+            m = selectedModel() || modelSearch.value.trim();
         return m && key(m).startsWith(key(b) + ' ') ? m : [b, m].filter(Boolean).join(' ');
     }
     function stockMatch(row) {
+        const selected = selectedModel();
+        const matchesModel = selected
+            ? modelKey(stockModel(row)) === modelKey(selected)
+            : modelKey([catalogueBrand(row), stockModel(row)].join(' ')).includes(modelKey(modelSearch.value));
         return (
             (!brand.value || key(catalogueBrand(row)) === key(selectedBrand())) &&
-            (!selectedModel() || modelKey(stockModel(row)) === modelKey(selectedModel())) &&
+            matchesModel &&
             (!part.value || (part.value !== unlisted && partGroup(row.name) === part.value))
         );
     }
