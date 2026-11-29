@@ -71,20 +71,19 @@
                     <input id="catalogue-search" type="search" maxlength="120" placeholder="Modèle, capacité, couleur…">
                 </label>
             </div>
+            <p id="catalogue-status" role="status" aria-live="polite"></p>
+            <aside id="catalogue-missing" class="collection-missing" aria-label="Demande de pièce" hidden>
+                <div class="request-summary">
+                    <h2 id="request-selection"></h2>
+                    <p>L’atelier vous confirme le prix et le délai.</p>
+                </div>
+                <div id="missing-actions"></div>
+            </aside>
             <p id="part-source-note" role="status" hidden></p>
             <button id="part-source-retry" type="button" class="collection-link" hidden>Réessayer</button>
-            <p id="catalogue-status" role="status" aria-live="polite"></p>
             <button id="catalogue-retry" class="collection-link" type="button" hidden>Réessayer</button>
             <div id="catalogue-results" class="collection-grid"></div>
             <button id="catalogue-more" type="button" class="btn-outline collection-more" hidden>Afficher plus</button>
-            <aside id="catalogue-missing" class="collection-missing" hidden>
-                <h2>Une autre pièce ?</h2>
-                <label for="missing-part">Appareil et pièce recherchée
-                    <input id="missing-part" maxlength="160" placeholder="Ex. iPhone 12 · caméra arrière">
-                </label>
-                <p>Pièce normalement disponible sous 24 h. L’atelier vous confirme le délai et le prix.</p>
-                <div id="missing-actions" class="collection-actions"></div>
-            </aside>
             <noscript><p>Activez JavaScript pour consulter le stock ou contactez l’atelier. <a class="collection-link" href="index.html#contact">Contacter l’atelier</a></p></noscript>
         </section>
     </main>
