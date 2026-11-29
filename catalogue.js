@@ -33,6 +33,20 @@ function brandName(raw) {
     return known[key] || name;
 }
 
+function catalogueBrand(row) {
+    const maker = brandName(row.brand);
+    if (maker !== t('Universel', 'Universal') || !row.name) return maker;
+    // Some workshop records use Generic/Universal even though the supplier title names a specific device.
+    const label = [row.model, row.name].join(' ');
+    const named = [];
+    if (/\b(?:iphone|ipad)\s*\d|\bapple\b/i.test(label)) named.push('Apple');
+    if (/\bgalaxy\s+[aszmfj]\s*\d|\bsamsung\b/i.test(label)) named.push('Samsung');
+    if (/\bpixel\s*\d|\bgoogle\b/i.test(label)) named.push('Google');
+    if (named.length > 1) return t('Multimarque', 'Multiple brands');
+    if (named.length === 1) return named[0];
+    return /\b(cable|adaptateur|chargeur)\b.*\busb/i.test(fold(label)) ? maker : t('Autres', 'Other');
+}
+
 function node(tag, text, className) {
     const item = document.createElement(tag);
     if (text) item.textContent = text;
@@ -149,7 +163,12 @@ const partNames = new Map([
 function partName(row) {
     const raw = String(row.name || '');
     const pair = partNames.get(fold(raw));
-    return pair ? t(...pair) : raw.replaceAll('_', ' ');
+    if (pair) return t(...pair);
+    const text = raw.replaceAll('_', ' ');
+    if (!english) return text;
+    return text.replace(/(?:é|e)cran complet/gi, 'Display assembly')
+        .replace(/\bbatterie\b/gi, 'Battery').replace(/(?:é|e)tui wallet/gi, 'Wallet case')
+        .replace(/câble/gi, 'Cable').replace(/\bvers\b/gi, 'to').replace(/\bnoir\b/gi, 'Black');
 }
 
 function partActions(description) {
@@ -166,8 +185,8 @@ function partActions(description) {
 
 function partCard(row) {
     const card = node('article', '', 'collection-card collection-part');
-    const maker = brandName(row.brand);
-    const genericModel = !row.model || /^(universal|universel|generic)$/i.test(row.model.trim());
+    const maker = catalogueBrand(row);
+    const genericModel = !row.model || fold(row.model) === fold(row.name) || /^(universal|universel|generic)$/i.test(row.model.trim());
     const device = [maker, genericModel ? '' : row.model].filter(Boolean).join(' ');
     const name = partName(row);
     const title = name || t('Pièce détachée', 'Spare part');
@@ -184,8 +203,8 @@ function render() {
     const words = fold(search.value.trim()).split(/\s+/).filter(Boolean);
     const wantedBrand = brand.value;
     const filtered = rows.filter(row => {
-        if (wantedBrand && fold(brandName(row.brand)) !== wantedBrand) return false;
-        const searchable = fold([brandName(row.brand), row.model, row.name, category === 'parts' ? partName(row) : '', row.storage, row.color, row.quality, row.grade].join(' '));
+        if (wantedBrand && fold(catalogueBrand(row)) !== wantedBrand) return false;
+        const searchable = fold([catalogueBrand(row), row.model, row.name, category === 'parts' ? partName(row) : '', row.storage, row.color, row.quality, row.grade].join(' '));
         return words.every(word => searchable.includes(word));
     });
     const phones = category === 'phones';
@@ -230,7 +249,7 @@ async function load() {
         rows = store.get(requested).list;
         const brands = new Map();
         for (const row of rows) {
-            const label = brandName(row.brand);
+            const label = catalogueBrand(row);
             if (label && !brands.has(fold(label))) brands.set(fold(label), label);
         }
         brand.length = 1;
